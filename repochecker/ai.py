@@ -115,8 +115,12 @@ def review(root, result, model=None, client=None):
     """Claude's review of an unpacked repository, given the scanner's result. Returns the parsed JSON, or {"error"}."""
     try:
         import anthropic
+        StatusError, ConnError = anthropic.APIStatusError, anthropic.APIConnectionError
     except ImportError:
-        return {"error": "the anthropic package is not installed (pip install anthropic)"}
+        if client is None:
+            return {"error": "the anthropic package is not installed (pip install anthropic)"}
+        anthropic = None
+        StatusError, ConnError = type("NoStatusError", (Exception,), {}), type("NoConnError", (Exception,), {})
     client = client or anthropic.Anthropic()
     picked, left = _pick_files(root, result)
     try:
@@ -129,9 +133,9 @@ def review(root, result, model=None, client=None):
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",              # a declined review is re-run on another model (server side)
         )
-    except anthropic.APIStatusError as e:
+    except StatusError as e:
         return {"error": "the AI review failed: HTTP %s %s" % (e.status_code, str(e.message)[:200])}
-    except anthropic.APIConnectionError:
+    except ConnError:
         return {"error": "the AI review could not reach the API"}
     if resp.stop_reason == "refusal":
         return {"error": "the model declined to review this repository; treat it as needing a person's review"}
