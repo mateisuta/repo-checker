@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-checker"
+version = "0.1.0"
+description = "Check a GitHub repository for malware, spyware and text aimed at fooling reviewers, without running it."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+ai = ["anthropic"]
+
+[project.scripts]
+repo-checker = "repochecker.cli:main"
+
+[tool.setuptools]
+packages = ["repochecker"]
